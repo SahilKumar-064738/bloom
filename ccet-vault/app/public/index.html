@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCET Student Vault</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header"><div class="container">
+        <a href="/" class="logo">Ì≥ö CCET Student Vault</a>
+        <nav><a href="/">Browse</a> <a href="/admin-login.html">Admin</a></nav>
+    </div></header>
+
+    <section class="hero"><div class="container">
+        <h1>Find Your Study Materials</h1>
+        <p>Past papers, quizzes, notes and resources</p>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search...">
+            <button id="searchBtn" class="btn">Search</button>
+        </div>
+    </div></section>
+
+    <section class="filters"><div class="container">
+        <select id="branchFilter"><option value="">All Branches</option></select>
+        <select id="yearFilter"><option value="">All Years</option><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option></select>
+        <select id="subjectFilter"><option value="">All Subjects</option></select>
+        <select id="typeFilter"><option value="">All Types</option><option value="paper">Paper</option><option value="quiz">Quiz</option><option value="note">Notes</option></select>
+        <button id="clearFilters" class="btn btn-secondary">Clear</button>
+    </div></section>
+
+    <main class="main"><div class="container">
+        <div class="results-header"><h2 id="resultsTitle">All Resources</h2><span id="resultsCount"></span></div>
+        <div id="resultsGrid" class="grid"></div>
+        <div id="loading" class="loading hidden">Loading...</div>
+        <div id="noResults" class="no-results hidden">No resources found</div>
+        <div id="pagination" class="pagination hidden">
+            <button id="prevPage" class="btn btn-secondary">‚Üê Prev</button>
+            <span id="pageInfo"></span>
+            <button id="nextPage" class="btn btn-secondary">Next ‚Üí</button>
+        </div>
+    </div></main>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header"><h3 id="modalTitle">File</h3><button class="modal-close" id="closeModal">√ó</button></div>
+            <div class="modal-body"><div id="fileDetails"></div><div id="previewContainer" class="preview"></div></div>
+            <div class="modal-footer"><button id="downloadBtn" class="btn">Ì≥• Download</button></div>
+        </div>
+    </div>
+
+    <footer class="footer"><p>¬© 2024 CCET Student Vault</p></footer>
+    <script src="/js/app.js"></script>
+</body>
+</html>

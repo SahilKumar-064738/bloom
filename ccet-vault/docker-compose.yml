@@ -1,0 +1,51 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ccet_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ccet_vault}
+      POSTGRES_USER: ${DB_USER:-ccet_admin}
+      POSTGRES_PASSWORD: ${DB_PASS:-securepassword123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ccet_admin -d ccet_vault"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ccet_network
+
+  web:
+    build: ./php
+    container_name: ccet_web
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-ccet_vault}
+      DB_USER: ${DB_USER:-ccet_admin}
+      DB_PASS: ${DB_PASS:-securepassword123}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_ENV: ${APP_ENV:-development}
+    volumes:
+      - ./app:/var/www/html
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ccet_network
+
+volumes:
+  postgres_data:
+
+networks:
+  ccet_network:

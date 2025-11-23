@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - CCET</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header"><div class="container">
+        <a href="/" class="logo">Ì≥ö CCET Student Vault</a>
+        <nav><a href="/">Browse</a> <a href="/admin-login.html" class="active">Admin</a></nav>
+    </div></header>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header"><h1>Ì¥ê Admin Login</h1><p>OTP Authentication</p></div>
+            <div class="login-body">
+                <div id="alert"></div>
+                <div id="step1" class="step active">
+                    <form id="emailForm">
+                        <div class="form-group"><label>Admin Email</label><input type="email" id="emailInput" required placeholder="admin@ccet.ac.in"></div>
+                        <button type="submit" class="btn" style="width:100%">Send OTP</button>
+                    </form>
+                </div>
+                <div id="step2" class="step">
+                    <p style="text-align:center">Enter OTP sent to <strong id="displayEmail"></strong></p>
+                    <div class="otp-inputs">
+                        <input type="text" maxlength="1" class="otp-input"><input type="text" maxlength="1" class="otp-input">
+                        <input type="text" maxlength="1" class="otp-input"><input type="text" maxlength="1" class="otp-input">
+                        <input type="text" maxlength="1" class="otp-input"><input type="text" maxlength="1" class="otp-input">
+                    </div>
+                    <button id="verifyBtn" class="btn" style="width:100%" disabled>Verify OTP</button>
+                    <div id="devOtp" class="dev-notice hidden"></div>
+                    <p class="resend"><button id="resendBtn" disabled>Resend</button> <span id="timer"></span></p>
+                    <p style="text-align:center"><a href="#" id="backBtn">‚Üê Different email</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const API='/api';let email='';
+    fetch(`${API}/admin/session`).then(r=>r.json()).then(d=>{if(d.authenticated)location.href='/admin-dashboard.html';});
+    const $=id=>document.getElementById(id),otpInputs=document.querySelectorAll('.otp-input');
+    
+    $('emailForm').onsubmit=async e=>{
+        e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Sending...';
+        try{
+            const res=await fetch(`${API}/admin/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('emailInput').value})});
+            const data=await res.json();
+            if(data.success){
+                email=$('emailInput').value;$('displayEmail').textContent=email;
+                $('step1').classList.remove('active');$('step2').classList.add('active');
+                startTimer();otpInputs[0].focus();
+                if(data.dev_otp){$('devOtp').textContent='Dev OTP: '+data.dev_otp;$('devOtp').classList.remove('hidden');}
+            }else{showAlert(data.error,'error');}
+        }catch(e){showAlert('Network error','error');}
+        btn.disabled=false;btn.textContent='Send OTP';
+    };
+    
+    otpInputs.forEach((inp,i)=>{
+        inp.oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value&&i<5)otpInputs[i+1].focus();$('verifyBtn').disabled=Array.from(otpInputs).some(x=>!x.value);};
+        inp.onkeydown=e=>{if(e.key==='Backspace'&&!e.target.value&&i>0)otpInputs[i-1].focus();};
+        inp.onpaste=e=>{e.preventDefault();const p=e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6);p.split('').forEach((d,j)=>{if(otpInputs[j])otpInputs[j].value=d;});$('verifyBtn').disabled=p.length!==6;};
+    });
+    
+    $('verifyBtn').onclick=async()=>{
+        const otp=Array.from(otpInputs).map(i=>i.value).join('');$('verifyBtn').disabled=true;$('verifyBtn').textContent='Verifying...';
+        try{
+            const res=await fetch(`${API}/admin/verify-otp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp})});
+            const data=await res.json();
+            if(data.success){showAlert('Success!','success');setTimeout(()=>location.href='/admin-dashboard.html',1000);}
+            else{showAlert(data.error,'error');otpInputs.forEach(i=>i.value='');otpInputs[0].focus();}
+        }catch(e){showAlert('Error','error');}
+        $('verifyBtn').textContent='Verify OTP';
+    };
+    
+    $('resendBtn').onclick=async()=>{
+        $('resendBtn').disabled=true;
+        const res=await fetch(`${API}/admin/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+        const data=await res.json();
+        if(data.success){showAlert('OTP resent','success');startTimer();if(data.dev_otp){$('devOtp').textContent='Dev OTP: '+data.dev_otp;$('devOtp').classList.remove('hidden');}}
+        else showAlert(data.error,'error');
+    };
+    
+    $('backBtn').onclick=e=>{e.preventDefault();$('step2').classList.remove('active');$('step1').classList.add('active');otpInputs.forEach(i=>i.value='');$('devOtp').classList.add('hidden');};
+    
+    function startTimer(){let s=60;$('resendBtn').disabled=true;const int=setInterval(()=>{s--;$('timer').textContent=`(${s}s)`;if(s<=0){clearInterval(int);$('resendBtn').disabled=false;$('timer').textContent='';}},1000);}
+    function showAlert(msg,type){$('alert').innerHTML=`<div class="alert alert-${type}">${msg}</div>`;setTimeout(()=>$('alert').innerHTML='',5000);}
+    </script>
+</body>
+</html>
