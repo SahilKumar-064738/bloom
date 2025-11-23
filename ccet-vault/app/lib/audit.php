@@ -19,4 +19,5 @@ class Audit {
         $total = Database::fetch("SELECT COUNT(*) as c FROM audit_log {$where}", $params)['c'];
         return ['logs' => array_map(fn($l) => array_merge($l, ['details' => $l['details'] ? json_decode($l['details'], true) : null]), $logs), 'total' => (int)$total];
     }
+    
 }
